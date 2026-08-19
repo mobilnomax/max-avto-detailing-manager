@@ -1,0 +1,1 @@
+# max-avto-detailing-manager
