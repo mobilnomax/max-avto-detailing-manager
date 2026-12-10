@@ -1011,7 +1011,8 @@ async function start() {
 })();
 
 try {
-  if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname.endsWith('github.io')) {
+  // Samo na pravi objavi (Netlify, GitHub Pages), ne v predogledu znotraj Claude.
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && window.self === window.top) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 } catch (e) { /* ni podprto */ }

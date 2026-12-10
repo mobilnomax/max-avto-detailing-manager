@@ -29,9 +29,14 @@ Dokler sta polji v `js/config.js` prazni, aplikacija teče v demo načinu z vzor
 5. Nato na enak način ustvari še **Maxa**. Ta dobi vlogo *teren*, zato financ ne vidi.
 6. V **Project Settings → API** kopiraj *Project URL* in *anon public key* ter ju vpiši v `js/config.js`.
 
-### 2. GitHub Pages
+### 2. Objava na Netlify (repozitorij ostane zaseben)
 
-V repozitoriju odpri **Settings → Pages → Build and deployment → Deploy from a branch**, izberi `main` in `/ (root)` ter shrani. Čez minuto je aplikacija na voljo na `https://<uporabnik>.github.io/<repozitorij>/`.
+1. Na [app.netlify.com](https://app.netlify.com) izberi **Add new project → Import an existing project → GitHub**.
+2. Če repozitorija ni na seznamu, klikni **Configure the Netlify app on GitHub** in mu dovoli dostop do `max-avto-detailing-manager`.
+3. Izberi repozitorij. Branch: `main`, Build command: prazno, Publish directory: `.` (to je že nastavljeno v `netlify.toml`). Klikni **Deploy**.
+4. V **Project configuration → Change project name** nastavi lepši naslov, npr. `max-avto` → `https://max-avto.netlify.app`.
+
+Vsaka nova sprememba na veji `main` se na Netlify objavi sama.
 
 ### 3. Na telefon
 

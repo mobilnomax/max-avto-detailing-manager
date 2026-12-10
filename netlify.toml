@@ -1,0 +1,13 @@
+# Netlify: statična aplikacija brez koraka gradnje – objavi se kar mapa repozitorija.
+[build]
+  publish = "."
+
+# Service worker in konfiguracija se ne smeta predolgo hraniti v predpomnilniku.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
