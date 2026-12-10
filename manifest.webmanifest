@@ -1,0 +1,17 @@
+{
+  "name": "Max Avto Detailing",
+  "short_name": "Max Avto",
+  "description": "Urnik, stranke, dela in finance za s.p.",
+  "lang": "sl",
+  "start_url": "./#danes",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0c0f",
+  "theme_color": "#0b0c0f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Max Avto Detailing</title>
+<meta name="claude:search" content="Mobilna aplikacija za samostojnega podjetnika v avto detailingu: dnevni in tedenski urnik del, imenik strank z vozili, posebnostmi in zgodovino cen, stran dela z gumbom za začetek in konec ter slikami pred in po. Lastnica ima še finance s samodejnimi prihodki, stroški in analizo po mesecih.">
+<meta name="theme-color" content="#0b0c0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Max Avto">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Michroma&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app"><div class="boot"><span class="boot-dot"></span>Nalagam …</div></div>
+<script type="module" src="js/app.js"></script>
+<script>
+  // Če se aplikacija ne zažene (npr. brez interneta), pokaži sporočilo namesto večnega nalaganja.
+  setTimeout(function () {
+    if (!document.documentElement.classList.contains('ready')) {
+      var b = document.querySelector('.boot');
+      if (b) b.innerHTML = '<p>Aplikacija se ne naloži.</p><p>Preveri internetno povezavo in osveži stran.</p><button class="btn primary" onclick="location.reload()">Osveži</button>';
+    }
+  }, 15000);
+</script>
+</body>
+</html>
