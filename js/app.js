@@ -96,8 +96,7 @@ export const rerender = route;
 function loginView() {
   render(html`
     <div class="login">
-      <div class="login-art" aria-hidden="true">${raw(carArt())}</div>
-      <h1>MAX<span>Avto Detailing</span></h1>
+      <h1 class="login-logo"><img src="img/logo-gold.png" alt="MAX – mobilni detailing" width="720" height="380"></h1>
       <p class="muted">Urnik, stranke in dela na terenu.</p>
       ${isDemo ? html`
         <div class="demo-note">Demo način – vzorčni podatki, shranjeni samo v tem brskalniku.</div>
@@ -191,7 +190,7 @@ async function todayView() {
 
   render(shell('danes', html`
     <section class="hero">
-      <div class="brand"><span class="brand-mark">M</span><span class="brand-name">MAX AVTO<small>Detailing</small></span></div>
+      <div class="brand"><img src="img/logo-mark.png" alt="MAX" width="360" height="170"></div>
       <p class="hero-hi">${hello}, ${S.profile.name}</p>
       <h1>${S.day === todayKey ? 'Danes' : fmtDayLong(sel).replace(/^./, (c) => c.toUpperCase())}</h1>
       <p class="hero-sub">${S.day === todayKey ? fmtDayLong(sel) + ' · ' : ''}${dayJobs.length ? `${dayJobs.length} ${dayJobs.length === 1 ? 'delo' : dayJobs.length === 2 ? 'deli' : dayJobs.length < 5 ? 'dela' : 'del'}${left !== dayJobs.length ? `, še ${left}` : ''}` : 'prost dan'}</p>
