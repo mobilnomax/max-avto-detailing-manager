@@ -205,6 +205,13 @@ create policy documents_delete on public.documents for delete to authenticated u
 create policy expenses_admin on public.expenses for all to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy incomes_admin  on public.incomes  for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
+-- ---------- Dostop za aplikacijo (Data API) ----------
+-- Novi Supabase projekti tabel ne odprejo samodejno, zato dostop dodelimo izrecno.
+-- Kaj kdo vidi, še vedno določajo zgornja pravila (RLS).
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant execute on function public.is_admin() to authenticated;
+
 -- ---------- Shramba slik ----------
 insert into storage.buckets (id, name, public)
 values ('media', 'media', false)
