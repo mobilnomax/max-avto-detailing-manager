@@ -9,6 +9,9 @@ Mobilna spletna aplikacija za delo na terenu in vodenje s.p.:
 - **Dokumenti**: navodila, varnostni listi, obrazci in podobno, kar rabiš na terenu. Datoteko izbereš ali dokument poslikaš, z iskanjem in kategorijami. Stranka ima v profilu še svoje dokumente, npr. PDF pogodbe in ponudbe.
 - **Slike**: gumb *Slikaj* odpre kamero neposredno, z gumbom *Galerija* pa izbereš več slik naenkrat.
 - **Zaključek dela**: Max izbere opravljeni paket, obkljuka dodatke (upsells) ali vpiše svojega s ceno, opiše opravljeno delo in izbere način plačila. Skupni znesek se izračuna sam, lahko pa ga popravi.
+- **SMS obvestila**: opomnik stranki 24 ur pred terminom in zahvala s prošnjo za Google oceno 45 minut po zaključku dela. Pošilja Supabase sam (pg_cron vsakih 5 min, pg_net), ponoči (21–8 h) ne. Nastavitve: Več → SMS obvestila.
+- **Zaloga čistil in opreme**: Max z enim tapom označi stanje (polno/pol/malo/prazno), Anja dobi seznam za nakup; »Kupljeno« lahko doda strošek.
+- **Vreme**: napoved za Koper v tedenskem traku (MET Norway, CC BY 4.0) in opozorilo na dež.
 - **Cenik**: fiksni paketi. Cena se pri delu vpiše sama, lahko pa jo vedno ročno spremeniš.
 - **Finance** (samo lastnica): samodejni prihodki iz zaključenih del, analiza dodatkov (upsells), stroški s slikami računov, neplačana dela, analiza po mesecih, paketih, strankah in načinih plačila ter izvoz CSV.
 
@@ -28,6 +31,10 @@ Dokler sta polji v `js/config.js` prazni, aplikacija teče v demo načinu z vzor
 4. V **Authentication → Users → Add user** najprej ustvari **sebe** (e-pošta, geslo, *Auto Confirm User*). Prvi uporabnik samodejno postane lastnica (admin).
 5. Nato na enak način ustvari še **Maxa**. Ta dobi vlogo *teren*, zato financ ne vidi.
 6. V **Project Settings → API** kopiraj *Project URL* in *anon public key* ter ju vpiši v `js/config.js`.
+
+### 1b. SMS in zaloga
+
+V SQL Editorju poženi še `supabase/02-sms-in-zaloga.sql`. Nato v aplikaciji (Več → SMS obvestila) izberi ponudnika, vpiši API ključ, povezavo do Google ocene in vklopi pošiljanje.
 
 ### 2. Objava na Netlify (repozitorij ostane zaseben)
 

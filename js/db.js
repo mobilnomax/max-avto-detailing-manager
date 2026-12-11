@@ -86,6 +86,7 @@ function demoBackend() {
       }
       return out;
     },
+    async rpc() { throw new Error('V demo načinu ni na voljo.'); },
     reset() { state = demoSeed(); save(); },
   };
 }
@@ -137,6 +138,7 @@ async function supaBackend() {
     async insert(t, obj) { return ok(await sb.from(t).insert(obj).select().single()); },
     async update(t, id, patch) { return ok(await sb.from(t).update(patch).eq('id', id).select().single()); },
     async remove(t, id) { ok(await sb.from(t).delete().eq('id', id)); },
+    async rpc(fn, args = {}) { return ok(await sb.rpc(fn, args)); },
     async upload(path, blob) {
       ok(await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type || 'application/octet-stream', cacheControl: '31536000', upsert: false }));
       return path;

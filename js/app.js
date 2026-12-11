@@ -6,6 +6,9 @@ import {
 } from './util.js';
 import { icon, toast, openSheet, closeSheet, confirmSheet, openViewer, snapPhotos, statusPill, STATUS, PAY } from './ui.js';
 import { financeView, setFinTab } from './finance.js';
+import { zalogaView, needsBuy } from './zaloga.js';
+import { smsView } from './sms.js';
+import { getForecast, wIcon, W_LABEL } from './weather.js';
 
 // ---------------- Stanje ----------------
 export const S = {
@@ -81,6 +84,8 @@ async function route() {
     if (h === 'projekcija' && S.admin) { setFinTab('projekcija'); return await financeView({ app, shell, topbar, S }); }
     if (h === 'cenik') return await priceListView();
     if (h === 'dokumenti') return await docsView();
+    if (h === 'zaloga') return await zalogaView({ app, shell, topbar, S });
+    if (h === 'sms' && S.admin) return await smsView({ app, shell, topbar, S });
     if (h === 'vec') return await moreView();
     location.hash = 'danes';
   } catch (e) {
@@ -164,6 +169,12 @@ async function todayView() {
   }
   const hello = new Date().getHours() < 11 ? 'Dobro jutro' : new Date().getHours() < 18 ? 'Dober dan' : 'Dober večer';
 
+  const [wx, sup] = await Promise.all([
+    Promise.race([getForecast(), new Promise((r) => setTimeout(() => r({}), 1500))]),
+    db.list('supplies', {}).catch(() => []),
+  ]);
+  const lowSup = sup.filter(needsBuy);
+  const wDay = wx[S.day];
   const week = html`
     <section class="week" aria-label="Teden">
       <div class="week-head">
@@ -177,13 +188,18 @@ async function todayView() {
           const done = list.filter((j) => j.status === 'done').length;
           return html`<button class="wd ${k === S.day ? 'sel' : ''} ${k === todayKey ? 'today' : ''}" data-act="day" data-day="${k}" aria-label="${fmtDayLong(d)}, ${list.length} del">
             <span class="wd-n">${DAYS[d.getDay()]}</span><b>${d.getDate()}</b>
+            ${wx[k] ? html`<span class="wd-w ${wx[k].icon === 'rain' || wx[k].icon === 'storm' ? 'wet' : ''}">${raw(wIcon(wx[k].icon))}<i>${wx[k].tmax}°</i></span>` : ''}
             <span class="dots">${list.slice(0, 5).map((j) => html`<i class="${j.status === 'done' ? 'd' : j.status === 'in_progress' ? 'p' : ''}"></i>`)}</span>
             <span class="wd-c">${list.length ? `${done}/${list.length}` : ''}</span>
           </button>`;
         })}
       </div>
       ${S.day !== todayKey ? html`<button class="link-btn" data-act="day" data-day="${todayKey}">Nazaj na danes</button>` : ''}
-    </section>`;
+      ${Object.keys(wx).length ? html`<p class="wx-credit">Vreme za Koper: MET Norway (CC BY 4.0)</p>` : ''}
+    </section>
+    ${wDay && (wDay.icon === 'rain' || wDay.icon === 'storm' || wDay.icon === 'snow') && dayJobs.some((j) => j.status === 'planned') ? html`
+      <div class="wxwarn">${raw(wIcon(wDay.icon))}<span><b>${W_LABEL[wDay.icon].replace(/^./, (c) => c.toUpperCase())}${wDay.rain ? `, ${String(wDay.rain).replace('.', ',')} mm` : ''}</b><small>Razmisli, ali je treba zunanja pranja ta dan prestaviti.</small></span></div>` : ''}
+    ${lowSup.length ? html`<a class="supwarn" href="#zaloga">${icon('box')}<span><b>Zmanjkuje: ${lowSup.length}</b><small>${lowSup.slice(0, 3).map((x) => x.name).join(', ')}${lowSup.length > 3 ? ' …' : ''}</small></span>${icon('chevR')}</a>` : ''}`;
 
   const list = dayJobs.length ? html`<ol class="sched">${dayJobs.map((j) => jobRow(j, j.id === nextId))}</ol>`
     : html`<div class="empty"><p>Za ta dan ni vpisanih del.</p><button class="btn primary" data-act="new-job">${icon('plus')} Dodaj delo</button></div>`;
@@ -228,6 +244,8 @@ async function jobView(id) {
   const photos = await db.list('photos', { eq: { job_id: id }, order: ['created_at', 'asc'] });
   const urls = await db.urls(photos.map((p) => p.thumb_path || p.path));
   const prev = await db.list('jobs', { eq: { customer_id: j.customer_id, status: 'done' }, order: ['scheduled_at', 'desc'], limit: 4 });
+  const smsRows = await db.list('sms_log', { eq: { job_id: id } }).catch(() => []);
+  const smsTxt = (k) => { const m = smsRows.find((x) => x.kind === k); return m ? `${m.status === 'poslano' ? 'poslan' : m.status === 'napaka' ? 'napaka' : 'v vrsti'} ${fmtDateShort(m.created_at)} ob ${hm(new Date(m.created_at))}` : null; };
   const ownDocs = await db.list('documents', { eq: { job_id: id }, order: ['created_at', 'asc'] });
   const linkedIds = j.linked_docs || [];
   const linkedDocs = linkedIds.length ? await db.list('documents', { in: { id: linkedIds } }) : [];
@@ -283,6 +301,7 @@ async function jobView(id) {
         ${v?.notes ? html`<dt>O vozilu</dt><dd>${v.notes}</dd>` : ''}
         ${c?.notes ? html`<dt>Opombe</dt><dd>${c.notes}</dd>` : ''}
         <dt>Vnesel/a</dt><dd>${j.created_by_name || '–'}</dd>
+        ${smsRows.length ? html`<dt>SMS</dt><dd>${[smsTxt('opomnik') && 'opomnik ' + smsTxt('opomnik'), smsTxt('zahvala') && 'zahvala ' + smsTxt('zahvala')].filter(Boolean).join(' · ')}</dd>` : c?.no_sms ? html`<dt>SMS</dt><dd>stranka ne želi SMS</dd>` : ''}
       </dl>
     </section>
 
@@ -570,6 +589,7 @@ async function customerView(id) {
         <dt>Naslov</dt><dd>${c.address || '–'}</dd>
         ${c.type === 'podjetje' ? html`<dt>Podjetje</dt><dd>${c.company || c.name}</dd><dt>Davčna</dt><dd>${c.tax_id || '–'}</dd>` : ''}
         <dt>Opombe</dt><dd>${c.notes || '–'}</dd>
+        <dt>SMS</dt><dd>${c.no_sms ? 'ne pošiljaj' : 'opomniki in zahvale'}</dd>
       </dl>
     </section>
 
@@ -639,13 +659,15 @@ function customerForm(c = {}) {
       <label>Naslov<input name="address" value="${c.address || ''}"></label>
       <div class="two" data-company><label>Podjetje<input name="company" value="${c.company || ''}"></label><label>Davčna št.<input name="tax_id" value="${c.tax_id || ''}"></label></div>
       <label class="alert-label">Posebnosti (vidne Maxu na vsakem delu)<textarea name="alerts" rows="2" placeholder="npr. pes v hiši, ključ pri sosedu, samo pH nevtralna čistila">${c.alerts || ''}</textarea></label>
-      <label>Opombe<textarea name="notes" rows="2">${c.notes || ''}</textarea></label>`,
+      <label>Opombe<textarea name="notes" rows="2">${c.notes || ''}</textarea></label>
+      <label class="check"><input type="checkbox" name="no_sms" ${c.no_sms ? raw('checked') : ''}> Stranka ne želi SMS sporočil</label>`,
     onOpen(f) {
       const t = () => { f.querySelector('[data-company]').hidden = f.querySelector('[name=type]:checked').value !== 'podjetje'; };
       f.querySelectorAll('[name=type]').forEach((r) => r.addEventListener('change', t)); t();
     },
     async onSubmit(fd) {
       const row = Object.fromEntries(['type', 'name', 'phone', 'email', 'address', 'company', 'tax_id', 'alerts', 'notes'].map((k) => [k, String(fd.get(k) || '').trim()]));
+      row.no_sms = !!fd.get('no_sms');
       if (isNew) { const n = await db.insert('customers', row); toast('Stranka dodana.'); location.hash = 'stranka-' + n.id; }
       else { await db.update('customers', c.id, row); toast('Shranjeno.'); route(); }
     },
@@ -825,6 +847,8 @@ async function moreView() {
     <section class="hero slim"><h1>Več</h1><p class="hero-sub">${S.profile.name} · ${S.admin ? 'lastnica (vse pravice)' : 'teren'}</p></section>
     <ul class="menu">
       <li><a href="#cenik">${icon('tag')}<span>Cenik paketov</span>${icon('chevR')}</a></li>
+      <li><a href="#zaloga">${icon('box')}<span>Zaloga čistil in opreme</span>${icon('chevR')}</a></li>
+      ${S.admin ? html`<li><a href="#sms">${icon('mail')}<span>SMS obvestila</span>${icon('chevR')}</a></li>` : ''}
       ${S.admin ? html`<li><a href="#finance">${icon('chart')}<span>Finance in analiza</span>${icon('chevR')}</a></li>` : ''}
       <li><button data-act="edit-name">${icon('edit')}<span>Moje ime</span>${icon('chevR')}</button></li>
       <li><button data-act="logout">${icon('logout')}<span>Odjava</span>${icon('chevR')}</button></li>
