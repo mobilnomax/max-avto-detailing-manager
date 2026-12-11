@@ -1,6 +1,6 @@
 // Preprost service worker: omogoča namestitev na telefon in hitrejše odpiranje.
 // Vedno najprej poskusi omrežje (da je aplikacija vedno sveža), predpomnilnik je samo rezerva.
-const CACHE = 'max-app-v2';
+const CACHE = 'max-app-v3';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/db.js', 'js/ui.js', 'js/util.js', 'js/finance.js', 'js/config.js', 'js/demo-data.js', 'manifest.webmanifest', 'icons/icon-192.png', 'img/logo-gold.png', 'img/logo-mark.png'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });

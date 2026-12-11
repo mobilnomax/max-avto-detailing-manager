@@ -114,7 +114,7 @@ function loginView() {
     e.preventDefault();
     const fd = new FormData(f);
     try { setSession(await db.signIn(fd.get('email').trim(), fd.get('password'))); await start(); }
-    catch (err) { toast('Prijava ni uspela: ' + err.message, 'err'); }
+    catch (err) { toast(/invalid login/i.test(err.message) ? 'Napačna e-pošta ali geslo.' : 'Prijava ni uspela: ' + err.message, 'err'); }
   });
 }
 function carArt() {
@@ -1000,7 +1000,7 @@ document.addEventListener('change', (e) => {
 // ---------------- Zagon ----------------
 async function start() {
   await loadRefs();
-  if (!location.hash) location.hash = 'danes';
+  if (!location.hash || location.hash === '#') { location.hash = 'danes'; return; } // hashchange sam pokliče route()
   route();
 }
 (async () => {

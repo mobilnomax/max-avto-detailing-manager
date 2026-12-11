@@ -100,7 +100,7 @@ function demoPicture(key) {
 
 // ---------------- SUPABASE ----------------
 async function supaBackend() {
-  const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm');
+  const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm');
   const sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
   const BUCKET = 'media';
   const urlCache = new Map(); // path -> { url, exp }
